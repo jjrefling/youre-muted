@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>You're Muted</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>How obvious should muted be?</h1>
+  <form id="levels">
+    <label>
+      <input type="radio" name="level" value="1">
+      <span class="thumb t1"><i class="top"></i></span>
+      <span class="text"><b>Low</b><small>Red border and one flag</small></span>
+    </label>
+    <label>
+      <input type="radio" name="level" value="2">
+      <span class="thumb t2"><i class="top"></i><i class="left"></i><i class="right"></i></span>
+      <span class="text"><b>Medium</b><small>Thicker border and three flags</small></span>
+    </label>
+    <label>
+      <input type="radio" name="level" value="3">
+      <span class="thumb t3"><i class="top"></i><i class="left"></i><i class="right"></i></span>
+      <span class="text"><b>High</b><small>Medium, plus a red tint on the whole tab</small></span>
+    </label>
+  </form>
+  <p>Changes show up in Meet right away.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

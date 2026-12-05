@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+dist/
+mac/.build/
+mac/build/
+mac/.build-log.txt

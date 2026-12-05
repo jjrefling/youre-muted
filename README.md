@@ -1,0 +1,80 @@
+# You're Muted
+
+I kept talking on video calls while I was muted. The only sign was a small icon at the bottom of the screen. You're Muted puts a red border around the call until I unmute.
+
+![Google Meet with a red border and a MUTED flag while the microphone is muted](docs/low.png)
+
+There are two parts:
+
+- The Chrome extension draws the border inside the Google Meet tab.
+- The Mac menu-bar app draws the border around the whole screen for Zoom, Microsoft Teams and Google Meet. I see the border even when another window is in front.
+
+## The Chrome extension
+
+While your microphone is muted in a Meet call, the tab gets a red border and a MUTED flag. Unmute, and the border is gone at once.
+
+Click the extension's icon to pick how loud the signal is.
+
+| Low | Medium | High |
+|---|---|---|
+| ![Low level](docs/low.png) | ![Medium level](docs/medium.png) | ![High level](docs/high.png) |
+| A red border and one flag | A thicker border and three flags | Medium, plus a red tint over the whole tab |
+
+The tab's title shows 🔇 while you're muted and 🎤 while your mic is live, so you can tell from another tab.
+
+The extension never mutes or unmutes you, and it shows nothing in the lobby before you join. It collects no data. The one permission it asks for is `storage`, which saves the level you picked.
+
+To install the extension from this repo:
+
+1. Download the repo and unzip it.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Click Load unpacked and pick the `extension` folder.
+
+## The Mac app
+
+The Mac app sits in the menu bar and reads each call app's own mute state.
+
+| App | What the Mac app reads |
+|---|---|
+| Zoom | The "Mute audio" or "Unmute audio" item in Zoom's Meeting menu |
+| Microsoft Teams | The "Mute mic" or "Unmute mic" button in the meeting window |
+| Google Meet | The 🔇 and 🎤 markers that the Chrome extension puts in the tab title |
+
+The Mac app reads Zoom and Teams through the macOS Accessibility permission, and Chrome's tab titles through the Automation permission. macOS asks you to allow each one the first time the app needs it.
+
+The border ignores clicks and shows on every screen. The app asks macOS to leave the border out of screen shares and screenshots.
+
+The menu has the same three levels as the extension, a five-second preview and an Open at Login switch.
+
+To build and install the app:
+
+```
+cd mac
+./build.sh --install
+```
+
+You need macOS 14 or later, an Apple silicon Mac and the Xcode command line tools. The build is signed for local use and isn't notarized.
+
+Limits today: the app matches the English wording in Zoom and Teams, it reads Meet in Chrome only, and it has run on one Mac.
+
+## The rule both parts follow
+
+When anything is unclear, show no border. A missing border while I'm muted is the old annoyance. A border while my mic is live would tell me I'm muted when everyone can hear me.
+
+- The extension shows the border only when Meet's microphone button is marked muted and the button's label doesn't say the opposite.
+- The Mac app hides the border when the mic is live in any one app, even if another app is muted.
+
+## Tests
+
+- The extension has 50 browser checks that load the real extension in Chrome against a stand-in Meet page, and 20 checks on the zip that goes to the Chrome Web Store. `extension/TESTING.md` has the commands.
+- The Mac app has `./test.sh`, which runs 32 logic checks, renders the three levels and checks the running app's windows. `mac/TESTING.md` has the details.
+
+Each TESTING.md also has a checklist for a real call, the last results and what isn't covered.
+
+## How this was built
+
+I scoped this in August 2026 and built it with Claude on December 5, 2026. Claude wrote the code. I set the scope and tested it on real calls.
+
+## License
+
+The code is under the MIT license. You're Muted is not affiliated with Google, Zoom or Microsoft.
