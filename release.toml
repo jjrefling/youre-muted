@@ -1,0 +1,27 @@
+# How You're Muted is released.
+# The release command reads this file: check, bump the version, build, write the changelog, tag.
+# This repo is public, so nothing is pushed until JJ says yes to that release.
+
+name = "youre-muted"
+visibility = "public"
+remote = "jjrefling/youre-muted"
+branch = "main"
+
+[[component]]
+name = "extension"
+path = "extension"
+tag_prefix = "extension-v"
+version = { file = "extension/manifest.json", kind = "json", key = "version" }
+build = "./package.sh"
+artifacts = ["dist/youre-muted-{version}.zip"]
+checks = ["cd extension && python3 tests/test_package.py ../dist/youre-muted-{version}.zip"]
+channels = ["GitHub Release", "Chrome Web Store (goes to Google's review first)"]
+
+[[component]]
+name = "mac"
+path = "mac"
+tag_prefix = "mac-v"
+version = { file = "mac/Resources/Info.plist", kind = "plist", key = "CFBundleShortVersionString" }
+build_number = { file = "mac/Resources/Info.plist", kind = "plist", key = "CFBundleVersion" }
+checks = ["mac/test.sh"]
+channels = ["GitHub Release, source only (no download until the app is signed with an Apple Developer ID)"]

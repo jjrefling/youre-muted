@@ -1,0 +1,83 @@
+name: Release
+
+# Runs when a release tag is pushed: extension-v0.3.1 or mac-v0.1.1.
+
+on:
+  push:
+    tags:
+      - "extension-v*"
+      - "mac-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  extension:
+    if: startsWith(github.ref_name, 'extension-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Check the tag matches the manifest
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('extension/manifest.json'))['version'])")
+          test "extension-v$version" = "$GITHUB_REF_NAME"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build the store zip
+        run: ./package.sh
+
+      - name: Package checks
+        working-directory: extension
+        run: python3 tests/test_package.py "../dist/youre-muted-$VERSION.zip"
+
+      - name: Browser tests against a stand-in Meet page
+        working-directory: extension
+        run: |
+          pip install --quiet playwright pillow
+          CHROME=$(npx --yes @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/chrome" | awk 'END{print $2}')
+          export CHROME
+          "$CHROME" --version
+          mkdir -p "$RUNNER_TEMP/shots"
+          python3 tests/test_overlay.py . tests/mock.html "$RUNNER_TEMP/shots"
+          python3 tests/test_levels.py . tests/mock.html "$RUNNER_TEMP/shots"
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/changelog_section.py "extension $VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" "dist/youre-muted-$VERSION.zip" \
+            --title "Chrome extension $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Send to the Chrome Web Store for review
+        env:
+          CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+        run: |
+          pip install --quiet google-auth requests
+          python3 .github/scripts/cws_publish.py "dist/youre-muted-$VERSION.zip"
+
+  mac:
+    if: startsWith(github.ref_name, 'mac-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check the tag matches Info.plist
+        run: |
+          version=$(python3 -c "import plistlib; print(plistlib.load(open('mac/Resources/Info.plist','rb'))['CFBundleShortVersionString'])")
+          test "mac-v$version" = "$GITHUB_REF_NAME"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: GitHub Release (source only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/changelog_section.py "mac $VERSION" > "$RUNNER_TEMP/notes.md"
+          printf '\nThere is no download yet. To run the app, build it from the `mac` folder with `./build.sh --install`.\n' >> "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --title "Mac app $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
