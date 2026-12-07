@@ -24,7 +24,9 @@ The tab's title shows 🔇 while you're muted and 🎤 while your mic is live, s
 
 The extension never mutes or unmutes you, and it shows nothing in the lobby before you join. It collects no data. The one permission it asks for is `storage`, which saves the level you picked.
 
-To install the extension from this repo:
+To install the extension, add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/youre-muted/ekgngchngcebijfmoonaommocdonpadk).
+
+To install it from this repo instead:
 
 1. Download the repo and unzip it.
 2. Open `chrome://extensions` and turn on Developer mode.
