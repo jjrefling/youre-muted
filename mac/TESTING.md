@@ -15,6 +15,38 @@ Needs no call. It builds and installs the app, then checks:
 
 `./test.sh --login-item` also turns "Open at Login" on and off again.
 
+## The download: `./test-download.sh <dmg>`
+
+`./build.sh --signed` makes the signed, notarized .dmg in `../dist/`. The release
+command runs both, then this script, before it tags a Mac release. The script needs
+no call. It copies the .dmg to a fresh folder, marks the copy as a browser download
+(a quarantine flag), and checks:
+
+- **The .dmg**: the stapled ticket (`stapler validate`), Gatekeeper's verdict
+  (`spctl`, must say accepted and Notarized Developer ID), the app and the
+  Applications shortcut inside it.
+- **The app dragged out of it**: Gatekeeper's verdict on the app, its own stapled
+  ticket (so it opens offline), hardened runtime, secure timestamp, the team ID, the
+  Apple Events entitlement, both chips (arm64 and x86_64), the Automation prompt
+  text in Info.plist, `syspolicy_check distribution`, and the 32 logic checks run
+  from the downloaded copy.
+
+## First launch, the way a stranger sees it
+
+A script can't click through macOS's prompts. Do this once per Mac release, on a Mac
+or a macOS user account where You're Muted has never run, so the privacy prompts
+start from zero. On JJ's own account the old local build already holds both
+permissions, so the prompts can't be judged there.
+
+1. Download the .dmg from the GitHub Release in a browser, or AirDrop it over.
+2. Open it, drag the app to Applications, open the app.
+3. Expect one "downloaded from the internet" question with an Open button. Fail if
+   macOS says the developer can't be verified or offers only Move to Trash.
+4. Expect the Accessibility prompt. Allow it in System Settings.
+5. Open Chrome. Expect "You're Muted wants to control Google Chrome" with the
+   Info.plist text. Allow it.
+6. Run the live calls below.
+
 ## Live: one solo call per app
 
 The readers depend on wording inside Zoom and Teams, and on the Chrome extension

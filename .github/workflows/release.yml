@@ -74,10 +74,18 @@ jobs:
           test "mac-v$version" = "$GITHUB_REF_NAME"
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
-      - name: GitHub Release (source only)
+      # The Mac app is signed and notarized on JJ's Mac, never here: GitHub holds no signing secret.
+      # The release command makes this GitHub Release with the .dmg right after it pushes the tag.
+      # This step only checks that the release and its .dmg showed up.
+      - name: The GitHub Release has the signed .dmg
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 .github/scripts/changelog_section.py "mac $VERSION" > "$RUNNER_TEMP/notes.md"
-          printf '\nThere is no download yet. To run the app, build it from the `mac` folder with `./build.sh --install`.\n' >> "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" --title "Mac app $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          for i in $(seq 1 20); do
+            if gh release view "$GITHUB_REF_NAME" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "YoureMuted-$VERSION.dmg"; then
+              echo "Found YoureMuted-$VERSION.dmg on $GITHUB_REF_NAME"; exit 0
+            fi
+            sleep 15
+          done
+          echo "No GitHub Release with YoureMuted-$VERSION.dmg after 5 minutes. Make it on the Mac with the retry line the release command printed."
+          exit 1

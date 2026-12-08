@@ -23,5 +23,12 @@ path = "mac"
 tag_prefix = "mac-v"
 version = { file = "mac/Resources/Info.plist", kind = "plist", key = "CFBundleShortVersionString" }
 build_number = { file = "mac/Resources/Info.plist", kind = "plist", key = "CFBundleVersion" }
-checks = ["mac/test.sh"]
-channels = ["GitHub Release, source only (no download until the app is signed with an Apple Developer ID)"]
+# Signing and notarization run here on the Studio, with the certificate and the notarytool profile
+# in the login keychain. GitHub never holds a signing secret, so this command makes the GitHub
+# Release itself and attaches the .dmg (release_assets), after JJ's yes.
+build = "mac/build.sh --signed"
+artifacts = ["dist/YoureMuted-{version}.dmg"]
+release_assets = ["dist/YoureMuted-{version}.dmg"]
+release_title = "Mac app {version}"
+checks = ["mac/test-download.sh dist/YoureMuted-{version}.dmg", "mac/test.sh"]
+channels = ["GitHub Release with the signed, notarized .dmg (made by the release command on the Studio)"]

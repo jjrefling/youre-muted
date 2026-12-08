@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Hardened runtime blocks Apple Events unless the app asks for them here.
+         The app sends one to Chrome to read the titles of Google Meet tabs.
+         macOS still asks the user first (Automation), using NSAppleEventsUsageDescription in Info.plist.
+         Accessibility (Zoom's menu, Teams' buttons) needs no entitlement: the user grants it in System Settings. -->
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+</dict>
+</plist>

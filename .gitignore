@@ -4,3 +4,5 @@ dist/
 mac/.build/
 mac/build/
 mac/.build-log.txt
+mac/.build-*/
+mac/.build*.log.txt

@@ -42,22 +42,32 @@ The Mac app sits in the menu bar and reads each call app's own mute state.
 | Microsoft Teams | The "Mute mic" or "Unmute mic" button in the meeting window |
 | Google Meet | The 🔇 and 🎤 markers that the Chrome extension puts in the tab title |
 
-The Mac app reads Zoom and Teams through the macOS Accessibility permission, and Chrome's tab titles through the Automation permission. macOS asks you to allow each one the first time the app needs it.
-
 The border ignores clicks and shows on every screen. The app asks macOS to leave the border out of screen shares and screenshots.
 
 The menu has the same three levels as the extension, a five-second preview and an Open at Login switch.
 
-To build and install the app:
+To install the app:
+
+1. Download `YoureMuted-0.2.0.dmg` from the [Mac app 0.2.0 release](https://github.com/jjrefling/youre-muted/releases/tag/mac-v0.2.0).
+2. Open the .dmg and drag You're Muted onto the Applications folder in the same window.
+3. Open You're Muted from your Applications folder. macOS asks once whether to open an app downloaded from the internet. Click Open.
+4. The app asks for the Accessibility permission. Click Open System Settings and switch on You're Muted under Privacy & Security → Accessibility. The app needs this permission to read Zoom's menu and the buttons in Teams.
+5. The first time Chrome is open while the app runs, macOS asks whether You're Muted may control Google Chrome. Click Allow. The app needs this permission to read the titles of your Meet tabs.
+
+A microphone icon in the menu bar means the app is running. For Google Meet, install the Chrome extension too, because the Mac app reads the markers the extension puts in the tab title.
+
+The app needs macOS 14 or later and runs on Apple silicon and Intel Macs. It is signed with my Apple Developer ID and notarized by Apple.
+
+To build the app from source instead, you need the Xcode command line tools:
 
 ```
 cd mac
 ./build.sh --install
 ```
 
-You need macOS 14 or later, an Apple silicon Mac and the Xcode command line tools. The build is signed for local use and isn't notarized.
+A build from source is signed for your Mac only and built for your Mac's chip. `./build.sh --signed` makes the download above. It needs my Developer ID certificate, so it only runs on my Mac.
 
-Limits today: the app matches the English wording in Zoom and Teams, it reads Meet in Chrome only, and it has run on one Mac.
+Limits today: the app matches the English wording in Zoom and Teams, it reads Meet in Chrome only, and it has been tested on one Mac so far, an Apple silicon one.
 
 ## The rule both parts follow
 
@@ -70,6 +80,7 @@ When anything is unclear, show no border. A missing border while I'm muted is th
 
 - The extension has 50 browser checks that load the real extension in Chrome against a stand-in Meet page, and 20 checks on the zip that goes to the Chrome Web Store. `extension/TESTING.md` has the commands.
 - The Mac app has `./test.sh`, which runs 32 logic checks, renders the three levels and checks the running app's windows. `mac/TESTING.md` has the details.
+- The Mac download has `mac/test-download.sh`. The script copies the .dmg to a fresh folder, marks the copy as downloaded the way a browser does, and checks that Gatekeeper accepts the .dmg and the app inside it.
 
 Each TESTING.md also has a checklist for a real call, the last results and what isn't covered.
 
