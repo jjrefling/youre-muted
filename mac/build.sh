@@ -64,6 +64,8 @@ if [[ "$MODE" != "--signed" ]]; then
     pkill -x YoureMuted 2>/dev/null || true
     sleep 0.5
     rm -rf "$HOME/Applications/You're Muted.app"
+    # Most Macs have no ~/Applications folder. Without it, cp would copy the app to a bundle named "Applications".
+    mkdir -p "$HOME/Applications"
     cp -R "$APP" "$HOME/Applications/"
     open "$HOME/Applications/You're Muted.app"
     echo "Installed and launched ~/Applications/You're Muted.app"
