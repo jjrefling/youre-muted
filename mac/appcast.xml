@@ -6,5 +6,15 @@
     <description>Updates for the You're Muted menu-bar app. Read by Sparkle inside the app.</description>
     <language>en</language>
     <!-- newest first -->
+    <item>
+      <title>Version 0.4.0</title>
+      <pubDate>Wed, 09 Dec 2026 20:59:01 GMT</pubDate>
+      <sparkle:version>4</sparkle:version>
+      <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/jjrefling/youre-muted/releases/tag/mac-v0.4.0</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<ul><li>Updates itself: checks once a day and asks before installing a new version (Sparkle)</li><li>Check for Updates… in the menu</li></ul>]]></description>
+      <enclosure url="https://github.com/jjrefling/youre-muted/releases/download/mac-v0.4.0/YoureMuted-0.4.0.dmg" type="application/octet-stream" sparkle:edSignature="BC+6xDkR+R/Mwt10+SzMQFukhws1r3Vm055mEmxpbfyXz6wPNjgs/sN5eLSWLuoIgQjfirNPoY5XGCpMRepvAQ==" length="1188505"/>
+    </item>
   </channel>
 </rss>

@@ -1,5 +1,10 @@
 # Changelog
 
+## mac 0.4.0 (2026-12-09)
+
+- Updates itself: checks once a day and asks before installing a new version (Sparkle)
+- Check for Updates… in the menu
+
 ## mac 0.3.0 (2026-12-09)
 
 - Amber border and flag during a call when you might not hear anyone: SOUND OFF (Mac output muted or at zero), VOLUME LOW (one key step or less)
