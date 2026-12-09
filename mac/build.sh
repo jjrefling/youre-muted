@@ -39,15 +39,15 @@ assemble() {  # assemble <binary>
 }
 
 notarize() {  # notarize <file>: sends it to Apple and waits for the verdict
-  local out id status
+  local out id verdict
   echo "Notarizing $(basename "$1") (usually 1 to 5 minutes)"
   out=$(xcrun notarytool submit "$1" --keychain-profile "$NOTARY_PROFILE" --wait --output-format json) || true
   id=$(print -r -- "$out" | /usr/bin/python3 -c "import json,sys; print(json.load(sys.stdin).get('id',''))" 2>/dev/null || true)
-  status=$(print -r -- "$out" | /usr/bin/python3 -c "import json,sys; print(json.load(sys.stdin).get('status',''))" 2>/dev/null || true)
-  if [[ "$status" != "Accepted" ]]; then
+  verdict=$(print -r -- "$out" | /usr/bin/python3 -c "import json,sys; print(json.load(sys.stdin).get('status',''))" 2>/dev/null || true)
+  if [[ "$verdict" != "Accepted" ]]; then
     echo "$out"
     [[ -n "$id" ]] && xcrun notarytool log "$id" --keychain-profile "$NOTARY_PROFILE"
-    echo "NOTARIZATION FAILED ($status)"
+    echo "NOTARIZATION FAILED ($verdict)"
     exit 1
   fi
   echo "Notarized: $id"
