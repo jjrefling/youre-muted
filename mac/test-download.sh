@@ -38,7 +38,8 @@ hdiutil detach "$MNT" > /dev/null 2>&1
 APP="$WORK/Applications/You're Muted.app"
 quarantine "$APP"
 out=$(spctl -a -t exec -vv "$APP" 2>&1)
-[[ "$out" == *"accepted"* && "$out" == *"Notarized Developer ID"* ]] && pass "spctl: accepted, Notarized Developer ID" || { bad "spctl on the app"; echo "$out"; }
+app_ok=0
+[[ "$out" == *"accepted"* && "$out" == *"Notarized Developer ID"* ]] && { pass "spctl: accepted, Notarized Developer ID"; app_ok=1; } || { bad "spctl on the app"; echo "$out"; }
 xcrun stapler validate "$APP" > /dev/null 2>&1 && pass "app has its own stapled ticket (opens offline)" || bad "app ticket not stapled"
 codesign --verify --deep --strict "$APP" 2>/dev/null && pass "code signature verifies" || bad "code signature"
 info=$(codesign -dvv "$APP" 2>&1)
@@ -53,7 +54,13 @@ archs=$(lipo -archs "$APP/Contents/MacOS/YoureMuted")
 if command -v syspolicy_check > /dev/null; then
   syspolicy_check distribution "$APP" > "$WORK/syspolicy.txt" 2>&1 && pass "syspolicy_check distribution" || { bad "syspolicy_check distribution"; cat "$WORK/syspolicy.txt"; }
 fi
-"$APP/Contents/MacOS/YoureMuted" --self-test > "$WORK/self-test.txt" 2>&1 && pass "logic checks from the downloaded copy: $(tail -1 "$WORK/self-test.txt")" || bad "logic checks from the downloaded copy"
+# Run the downloaded copy only once Gatekeeper accepts it. A quarantined app that isn't notarized
+# makes macOS show a "Not Opened" dialog on screen and the run hangs until someone clicks Done.
+if (( app_ok )); then
+  "$APP/Contents/MacOS/YoureMuted" --self-test > "$WORK/self-test.txt" 2>&1 && pass "logic checks from the downloaded copy: $(tail -1 "$WORK/self-test.txt")" || bad "logic checks from the downloaded copy"
+else
+  bad "logic checks from the downloaded copy: skipped, Gatekeeper would block it"
+fi
 
 echo
 (( fail == 0 )) && echo "ALL DOWNLOAD CHECKS PASSED" || echo "SOME CHECKS FAILED"

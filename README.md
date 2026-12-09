@@ -56,7 +56,7 @@ To install the app:
 
 A microphone icon in the menu bar means the app is running. For Google Meet, install the Chrome extension too, because the Mac app reads the markers the extension puts in the tab title.
 
-The app needs macOS 14 or later and runs on Apple silicon and Intel Macs. It is signed with my Apple Developer ID and notarized by Apple.
+The app needs macOS 14 or later. It is built for Apple silicon and Intel Macs, and it is signed with my Apple Developer ID and notarized by Apple.
 
 To build the app from source instead, you need the Xcode command line tools:
 
@@ -67,7 +67,7 @@ cd mac
 
 A build from source is signed for your Mac only and built for your Mac's chip. `./build.sh --signed` makes the download above. It needs my Developer ID certificate, so it only runs on my Mac.
 
-Limits today: the app matches the English wording in Zoom and Teams, it reads Meet in Chrome only, and it has been tested on one Mac so far, an Apple silicon one.
+Limits today: the app matches the English wording in Zoom and Teams, it reads Meet in Chrome only, and it has been tested on one Mac so far, an Apple silicon one. The Intel build has not run on an Intel Mac yet.
 
 ## The rule both parts follow
 
