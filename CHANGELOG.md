@@ -1,5 +1,11 @@
 # Changelog
 
+## mac 0.3.0 (2026-12-09)
+
+- Amber border and flag during a call when you might not hear anyone: SOUND OFF (Mac output muted or at zero), VOLUME LOW (one key step or less)
+- a flag naming the device when sound moves mid-call
+- Menu shows the current output device and volume
+
 ## extension 1.1.0 (2026-12-09)
 
 - Amber border and SOUND OFF flag while the Meet tab is muted in Chrome during a call (in other tabs too when that switch is on). No new permissions
