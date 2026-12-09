@@ -82,6 +82,8 @@ When anything is unclear, show no border. A missing border while I'm muted is th
 
 ## Tests
 
+GitHub runs the extension's tests and the Mac app's build and logic checks on every push to main (`.github/workflows/ci.yml`). The signed download, the update test and live calls run on my Mac.
+
 - The extension has 90 browser checks that load the real extension in Chrome against a stand-in Meet page, and 22 checks on the zip that goes to the Chrome Web Store. `extension/TESTING.md` has the commands.
 - The Mac app has `./test.sh`, which runs 48 logic checks, renders the three levels and the sound flag, reads this Mac's sound output, and checks the running app's windows. `mac/TESTING.md` has the details.
 - The Mac download has `mac/test-download.sh`. The script copies the .dmg to a fresh folder, marks the copy as downloaded the way a browser does, and checks that Gatekeeper accepts the .dmg and the app inside it.

@@ -1,0 +1,97 @@
+name: Tests
+
+# Runs on every push to main and on pull requests, so a broken change shows up on
+# GitHub before it is released. Releases still go through the release command and
+# JJ's yes; this workflow never publishes anything.
+#   extension  the store zip checks and every browser test, in Chrome on Linux
+#   mac        the build and the logic checks on a GitHub Mac (no signing: the signed
+#              .dmg, the update test and live calls only run on JJ's Mac)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Build the store zip
+        run: ./package.sh
+
+      - name: Package checks
+        working-directory: extension
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")
+          python3 tests/test_package.py "../dist/youre-muted-$version.zip"
+
+      - name: Browser tests against a stand-in Meet page
+        working-directory: extension
+        run: |
+          pip install --quiet playwright pillow
+          CHROME=$(npx --yes @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/chrome" | awk 'END{print $2}')
+          export CHROME
+          "$CHROME" --version
+          mkdir -p "$RUNNER_TEMP/shots"
+          python3 tests/test_overlay.py . tests/mock.html "$RUNNER_TEMP/shots"
+          python3 tests/test_levels.py . tests/mock.html "$RUNNER_TEMP/shots"
+          python3 tests/test_other_tabs.py . tests/mock.html "$RUNNER_TEMP/shots"
+          python3 tests/test_sound.py . tests/mock.html "$RUNNER_TEMP/shots"
+
+      - name: Keep the screenshots if a test failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-screenshots
+          path: ${{ runner.temp }}/shots
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build
+        working-directory: mac
+        run: |
+          swift --version
+          swift build -c release 2>&1 | tee "$RUNNER_TEMP/build.log"
+          echo "warnings: $(grep -c 'warning:' "$RUNNER_TEMP/build.log" || true)"
+
+      - name: Logic checks
+        working-directory: mac
+        run: .build/release/YoureMuted --self-test
+
+      - name: Drawing (the three levels and the sound signals)
+        working-directory: mac
+        run: |
+          .build/release/YoureMuted --render "$RUNNER_TEMP/render"
+          for f in level1 level2 level3 sound1 sound2 sound3; do
+            size=$(stat -f%z "$RUNNER_TEMP/render/$f.png" 2>/dev/null || echo 0)
+            if [ "$size" -gt 5000 ]; then echo "PASS | $f.png ($size bytes)"; else echo "FAIL | $f.png"; exit 1; fi
+          done
+
+      - name: Update feed and settings
+        working-directory: mac
+        run: |
+          python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('appcast.xml')" && echo "PASS | appcast.xml is valid XML"
+          feed=$(/usr/libexec/PlistBuddy -c "Print :SUFeedURL" Resources/Info.plist)
+          test "$feed" = "https://raw.githubusercontent.com/jjrefling/youre-muted/main/mac/appcast.xml" && echo "PASS | update feed"
+          /usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" Resources/Info.plist > /dev/null && echo "PASS | update key"
+          if grep -rnE "/Users/[A-Za-z]" Sources; then echo "FAIL | a personal path is in the source"; exit 1; fi
+          echo "PASS | no personal paths in the source"
+
+      - name: Keep the drawings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-drawings
+          path: ${{ runner.temp }}/render

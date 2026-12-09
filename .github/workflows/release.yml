@@ -44,6 +44,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shots"
           python3 tests/test_overlay.py . tests/mock.html "$RUNNER_TEMP/shots"
           python3 tests/test_levels.py . tests/mock.html "$RUNNER_TEMP/shots"
+          python3 tests/test_other_tabs.py . tests/mock.html "$RUNNER_TEMP/shots"
+          python3 tests/test_sound.py . tests/mock.html "$RUNNER_TEMP/shots"
 
       - name: GitHub Release
         env:
