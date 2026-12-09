@@ -1,4 +1,4 @@
-"""The amber SOUND OFF flag (added in 1.1.0): shows while you're in a Meet call and the
+"""The amber border and SOUND OFF flag (added in 1.1.0): shows while you're in a Meet call and the
 Meet tab is muted in Chrome itself, so you can't hear anyone.
 
 Usage: python3 -I tests/test_sound.py <extension-dir> tests/mock.html <screenshot-dir>
@@ -95,25 +95,29 @@ with sync_playwright() as p:
     meet.wait_for_timeout(700)
     im = grab(meet, "sound_off_live.png")
     note("A: Meet tab muted in Chrome: amber SOUND OFF flag", amber(im.getpixel((6, 20))), str(im.getpixel((6, 20))))
-    note("A: ... and no red border, the mic is live", not red(im.getpixel((3, 400))), str(im.getpixel((3, 400))))
+    note("A: ... and an amber border all the way around, no red (mic live)",
+         all(amber(im.getpixel(xy)) for xy in [(3, 400), (1276, 400), (640, 3), (640, 796)]), str(im.getpixel((3, 400))))
     note("A: ... and no MUTE badge", popup.evaluate("chrome.action.getBadgeText({})") == "")
 
     meet.evaluate("toggleMic()")
     meet.wait_for_timeout(500)
     im = grab(meet, "sound_off_muted.png")
-    note("A: mic muted too: red border and amber flag together",
-         red(im.getpixel((3, 400))) and amber(im.getpixel((6, 20))))
+    note("A: mic muted too: red border outside, amber border inside, amber flag",
+         red(im.getpixel((3, 400))) and amber(im.getpixel((11, 400))) and amber(im.getpixel((6, 20))))
+    note("A: ... and the MUTED flag stays on top of the amber border", red(im.getpixel((610, 12))), str(im.getpixel((610, 12))))
 
     mute_tab(popup, False)
     meet.wait_for_timeout(700)
     im = grab(meet, "sound_back.png")
-    note("A: tab unmuted: amber flag gone, red border stays", not amber(im.getpixel((6, 20))) and red(im.getpixel((3, 400))))
+    note("A: tab unmuted: amber flag and border gone, red border stays",
+         not amber(im.getpixel((6, 20))) and not amber(im.getpixel((11, 400))) and red(im.getpixel((3, 400))))
 
     popup.click("label:has(input[value='2'])")
     mute_tab(popup, True)
     meet.wait_for_timeout(700)
     im = grab(meet, "sound_medium.png")
-    note("A: Medium makes the amber flag bigger", amber(im.getpixel((10, 36))), str(im.getpixel((10, 36))))
+    note("A: Medium makes the amber flag bigger", amber(im.getpixel((20, 36))), str(im.getpixel((20, 36))))
+    note("A: Medium: amber border is thicker, inside the red one", red(im.getpixel((11, 200))) and amber(im.getpixel((25, 200))), str(im.getpixel((25, 200))))
     popup.click("label:has(input[value='1'])")
 
     meet.evaluate("setState({lobby: true, mic: 'muted'})")
@@ -145,7 +149,7 @@ with sync_playwright() as p:
     meet.wait_for_timeout(700)
     im = grab(other, "sound_other_tab.png")
     note("B: other tab shows the amber flag", amber(im.getpixel((6, 20))), str(im.getpixel((6, 20))))
-    note("B: ... without a red border (mic live)", not red(im.getpixel((3, 400))))
+    note("B: ... with the amber border, without a red one (mic live)", amber(im.getpixel((3, 400))) and not red(im.getpixel((3, 400))))
     mute_tab(popup, False)
     other.wait_for_timeout(700)
     im = grab(other, "sound_other_clear.png")

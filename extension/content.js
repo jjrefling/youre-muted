@@ -13,8 +13,9 @@
 //   2  Medium  14px border, a bigger top flag, a flag on each side
 //   3  High    Medium, plus a red tint over the whole tab
 //
-// Separately, an amber SOUND OFF flag at the top left while you're in a call and
-// the Meet tab is muted in Chrome itself, so you can't hear anyone.
+// Separately, an amber border and SOUND OFF flag while you're in a call and the
+// Meet tab is muted in Chrome itself, so you can't hear anyone. With the mic muted
+// too, the amber border sits inside the red one.
 //
 // The tab's title also gets a marker while you are in a call: a muted
 // speaker when muted, a microphone when live. You can read it from another
@@ -174,13 +175,28 @@
         }
         :host([data-level="2"]) .sound,
         :host([data-level="3"]) .sound { font-size: 18px; padding: 10px 22px 12px; border-radius: 0 0 14px 0; }
-        :host([data-sound="on"]) .sound { display: block; }
+        .sound-frame {
+          display: none;
+          position: absolute;
+          inset: 0;
+          box-sizing: border-box;
+          border: 8px solid #f9ab00;
+          border-radius: 4px;
+        }
+        :host([data-level="2"]) .sound-frame,
+        :host([data-level="3"]) .sound-frame { border-width: 14px; }
+        :host([data-mic="on"]) .sound-frame { inset: 8px; }
+        :host([data-mic="on"][data-level="2"]) .sound-frame,
+        :host([data-mic="on"][data-level="3"]) .sound-frame { inset: 14px; }
+        :host([data-sound="on"]) .sound,
+        :host([data-sound="on"]) .sound-frame { display: block; }
         :host([data-mic="off"]) .tint,
         :host([data-mic="off"]) .frame,
         :host([data-mic="off"]) .mic { display: none; }
       </style>
       <div class="tint"></div>
       <div class="frame"></div>
+      <div class="sound-frame"></div>
       <div class="flag mic top">MUTED</div>
       <div class="flag mic left">MUTED</div>
       <div class="flag mic right">MUTED</div>

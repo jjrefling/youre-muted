@@ -112,13 +112,16 @@ func renderSamples(to folder: String) {
         print("wrote", url.path)
     }
     // The amber flag: with the mic signal at Low, and on its own at Medium.
-    for (name, level, muted, text) in [("sound1.png", 1, true, "SOUND OFF"), ("sound2.png", 2, false, "SOUND: AIRPODS PRO")] {
+    for (name, level, muted, text, border) in [("sound1.png", 1, true, "SOUND OFF", true),
+                                               ("sound2.png", 2, false, "SOUND: AIRPODS PRO", false),
+                                               ("sound3.png", 2, false, "VOLUME LOW", true)] {
         let container = NSView(frame: bounds)
         container.addSubview(Backdrop(frame: bounds))
         let overlay = OverlayView(frame: bounds)
         overlay.level = level
         overlay.showMuted = muted
         overlay.sound = text
+        overlay.soundBorder = border
         overlay.soundTop = 24
         container.addSubview(overlay)
         guard let rep = container.bitmapImageRepForCachingDisplay(in: bounds) else { continue }

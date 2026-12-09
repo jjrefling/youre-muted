@@ -7,6 +7,8 @@ import AppKit
 ///
 /// Separately, an amber flag at the top left says when you might not hear the call:
 /// "SOUND OFF", "VOLUME LOW", or for a few seconds the device sound just moved to.
+/// SOUND OFF and VOLUME LOW also get an amber border all the way around, inside the
+/// red one when the mic is muted too.
 final class OverlayView: NSView {
     static let red = NSColor(srgbRed: 234 / 255, green: 67 / 255, blue: 53 / 255, alpha: 1)
     static let amber = NSColor(srgbRed: 249 / 255, green: 171 / 255, blue: 0, alpha: 1)
@@ -17,6 +19,8 @@ final class OverlayView: NSView {
     var showMuted = true { didSet { needsDisplay = true } }
     /// The amber flag's text, or nil for no flag.
     var sound: String? { didSet { needsDisplay = true } }
+    /// An amber border for SOUND OFF and VOLUME LOW (not for the device notice).
+    var soundBorder = false { didSet { needsDisplay = true } }
     /// The amber flag hangs below the menu bar.
     var soundTop: CGFloat = 0 { didSet { needsDisplay = true } }
     /// Height hidden by a camera notch, so the top flag hangs below it.
@@ -26,6 +30,16 @@ final class OverlayView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let loud = level >= 2
+        let width: CGFloat = loud ? 14 : 8
+        if sound != nil && soundBorder {
+            // Inside the red border when both show, so neither hides the other. Drawn
+            // first, so the MUTED flags sit on top of it.
+            let inset = (showMuted ? width : 0) + width / 2
+            Self.amber.setStroke()
+            let frame = NSBezierPath(rect: bounds.insetBy(dx: inset, dy: inset))
+            frame.lineWidth = width
+            frame.stroke()
+        }
         if showMuted { drawMuted(loud: loud) }
         if let sound { drawSoundFlag(sound, fontSize: loud ? 18 : 13) }
     }
@@ -112,6 +126,7 @@ final class OverlayController {
     private var windows: [NSWindow] = []
     private var muted = false
     private var sound: String?
+    private var soundBorder = false
     private var level = 1
 
     init() {
@@ -121,10 +136,11 @@ final class OverlayController {
         rebuild()
     }
 
-    func update(muted: Bool, sound: String?, level: Int) {
-        guard muted != self.muted || sound != self.sound || level != self.level else { return }
+    func update(muted: Bool, sound: String?, soundBorder: Bool, level: Int) {
+        guard muted != self.muted || sound != self.sound || soundBorder != self.soundBorder || level != self.level else { return }
         self.muted = muted
         self.sound = sound
+        self.soundBorder = soundBorder
         self.level = level
         apply()
     }
@@ -136,6 +152,7 @@ final class OverlayController {
                 view.level = level
                 view.showMuted = muted
                 view.sound = sound
+                view.soundBorder = soundBorder
             }
             if shown { window.orderFrontRegardless() } else { window.orderOut(nil) }
         }

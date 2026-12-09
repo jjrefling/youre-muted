@@ -97,12 +97,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             lastDevice = device
         }
         let moved = Date() < movedUntil ? movedTo : nil
-        let sound = call ? soundFlag(problem: soundProblem(speaker), movedTo: moved) : nil
+        let problem = call ? soundProblem(speaker) : nil
+        let sound = call ? soundFlag(problem: problem, movedTo: moved) : nil
         if sound != soundText {
             soundText = sound
             Log.info(sound.map { "Sound flag: \($0) (\(soundSummary(speaker)))" } ?? "Sound flag: off")
         }
-        overlay.update(muted: show, sound: sound, level: level)
+        overlay.update(muted: show, sound: sound, soundBorder: problem != nil, level: level)
         updateIcon()
     }
 

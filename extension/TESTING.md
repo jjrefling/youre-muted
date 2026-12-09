@@ -33,7 +33,7 @@ dropped that). Set `CHROME` to its path.
   mid-call, stays off while a second Meet call is live, and clears when the Meet
   tab goes to another site. Chrome's permission prompt can't be clicked from a
   test, so the second run uses a copy with the site access granted up front.
-- `test_sound.py` (13 checks, added in 1.1.0): the amber SOUND OFF flag when the
+- `test_sound.py` (15 checks, added in 1.1.0): the amber border and SOUND OFF flag when the
   Meet tab is muted in Chrome during a call. On with a live mic (no red border),
   on together with the red border, off when the tab is unmuted, bigger at Medium,
   off after leaving the call or closing the tab, and in other tabs when "other
@@ -70,8 +70,8 @@ with the extension loaded:
 9. Turn the switch off. Mute again. Other tabs show no border; the badge still shows.
 10. Share a tab in the call while muted. The viewers see that tab's border (expected,
     and the popup says so).
-11. Right-click the Meet tab and pick Mute site. An amber SOUND OFF flag shows at the
-    top left. Unmute site. The flag clears.
+11. Right-click the Meet tab and pick Mute site. An amber border and a SOUND OFF flag show at the
+    top left. Unmute site. Both clear.
 
 ## Last full run: 2026-12-05, version 0.3.0
 
@@ -105,7 +105,7 @@ on within 150 milliseconds of a mute click.
 | test_overlay.py | 32 of 32 |
 | test_levels.py | 18 of 18 |
 | test_other_tabs.py | 27 of 27 |
-| test_sound.py | 13 of 13 |
+| test_sound.py | 15 of 15 |
 | test_package.py | 22 of 22 |
 | Live Meet, steps 1 to 11 | not run yet |
 

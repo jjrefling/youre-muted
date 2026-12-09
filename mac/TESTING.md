@@ -9,7 +9,7 @@ Needs no call. It builds and installs the app, then checks:
   never show a border, such as a live mic in one app while another is muted.
   Since 0.3.0 also the sound check: muted output, volume at zero or one key step,
   devices that report no volume (no flag), the device-change notice, the menu line.
-- **Drawing** (`--render`): the three levels and two amber sound flags rendered to images.
+- **Drawing** (`--render`): the three levels and three amber sound signals rendered to images.
 - **The sound reader** (`--read-sound`): reads this Mac's output device for real.
 - **The running app** (`--integration-test`, 8 checks): asks the app for a preview
   and looks at the real windows macOS reports. One overlay per screen, covering
@@ -61,7 +61,7 @@ for Meet. Check each before a release. Watch `~/Library/Logs/YoureMuted.log`.
 | Teams | Join a meeting. Click the mic button twice. Leave. | Same |
 | Meet | Open meet.new in Chrome with the extension. Mute, then switch to another app. Unmute. Leave. | Whole-screen border while muted and another app is in front |
 | Two at once | Mute in one app while live in another. | No border |
-| Sound | In any call, mute the Mac's output (the mute key), then unmute. Turn the volume to one key step, then up. Connect or disconnect AirPods. | Amber SOUND OFF, then gone. VOLUME LOW, then gone. "SOUND: <device>" for 6 seconds. Nothing of this outside a call |
+| Sound | In any call, mute the Mac's output (the mute key), then unmute. Turn the volume to one key step, then up. Connect or disconnect AirPods. | Amber border and SOUND OFF flag, then gone. Amber border and VOLUME LOW, then gone. "SOUND: <device>" flag (no border) for 6 seconds. Nothing of this outside a call |
 
 ## Last full run: 2026-12-05, version 0.1.0, macOS 27.2, Apple silicon, one display
 

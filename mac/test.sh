@@ -21,7 +21,7 @@ step "Logic (the overlay rule, the Zoom, Teams and Meet readers, and the sound c
 step "Drawing (three levels and the amber sound flag rendered to images)"
 OUT=$(mktemp -d)
 "$BIN" --render "$OUT" > /dev/null
-for f in level1 level2 level3 sound1 sound2; do
+for f in level1 level2 level3 sound1 sound2 sound3; do
   size=$(stat -f%z "$OUT/$f.png" 2>/dev/null || echo 0)
   if (( size > 5000 )); then echo "PASS | $f.png rendered ($size bytes)"; else echo "FAIL | $f.png missing or empty"; fail=1; fi
 done

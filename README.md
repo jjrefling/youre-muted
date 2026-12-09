@@ -7,7 +7,7 @@ I kept talking on video calls while I was muted. The only sign was a small icon 
 There are two parts:
 
 - The Chrome extension draws the border inside the Google Meet tab, puts a red MUTE badge on its toolbar icon in every tab, and can draw the border in your other tabs too.
-- The Mac menu-bar app draws the border around the whole screen for Zoom, Microsoft Teams and Google Meet. I see the border even when another window is in front. During a call it also shows an amber flag when I might not hear anyone: the Mac's sound is muted or turned almost all the way down, or sound just moved to another device.
+- The Mac menu-bar app draws the border around the whole screen for Zoom, Microsoft Teams and Google Meet. I see the border even when another window is in front. During a call it also shows an amber border and flag when I might not hear anyone: the Mac's sound is muted or turned almost all the way down, or sound just moved to another device.
 
 ## The Chrome extension
 
@@ -24,7 +24,7 @@ The tab's title shows 🔇 while you're muted and 🎤 while your mic is live, s
 
 When you leave the Meet tab, the extension's toolbar icon turns red with a MUTE badge in every tab. To get the full border in your other tabs as well, open the extension and turn on "Show the border in my other tabs too". Chrome then asks to let the extension read and change data on all sites. It only draws the border and reads nothing from those pages. If you share a tab in a call, the people watching see that tab's border.
 
-If the Meet tab itself is muted in Chrome (right-click the tab, Mute site), an amber SOUND OFF flag shows during the call, so you know you can't hear anyone.
+If the Meet tab itself is muted in Chrome (right-click the tab, Mute site), an amber border and SOUND OFF flag show during the call, so you know you can't hear anyone.
 
 The extension never mutes or unmutes you, and it shows nothing in the lobby before you join. It collects no data. At install it asks for `storage`, which saves the level you picked, and `scripting`, which draws the border in other tabs once you allow it. Access to other sites is asked for only when you turn that on, and you can turn it off at any time.
 
