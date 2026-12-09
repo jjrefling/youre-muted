@@ -64,3 +64,12 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 .t2 .top, .t3 .top { width: 22px; height: 6px; margin-left: -11px; }
 .t2 .left, .t2 .right, .t3 .left, .t3 .right { display: block; }
 .t3 { background: #6e4541; }
+
+/* "When you leave the Meet tab" */
+h2 { margin: 16px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+p.always { margin: 0 0 8px; color: var(--fg); }
+.badge { display: inline-block; padding: 1px 4px; border-radius: 3px; background: var(--red); color: #fff; font-size: 10px; letter-spacing: 0.04em; }
+.switch input[type="checkbox"] { position: static; opacity: 1; pointer-events: auto; flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--red); }
+.switch { align-items: flex-start; }
+.switch:has(input:checked) { border-color: var(--red); background: var(--pick); }
+p.note { margin-top: 8px; }

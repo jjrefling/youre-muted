@@ -16,9 +16,23 @@
 // The tab's title also gets a marker while you are in a call: a muted
 // speaker when muted, a microphone when live. You can read it from another
 // tab, and the You're Muted Mac app reads it to draw its whole-screen border.
+//
+// The same file runs in two places:
+//   - In a Meet tab it reads the call and reports it to background.js, which
+//     sets the red badge on the toolbar icon.
+//   - In any other tab, only after you turn on "Show it in my other tabs" in
+//     the popup, it reads nothing from the page. It draws the same border
+//     while background.js says you're muted in Meet.
 
 (() => {
   'use strict';
+
+  // Turning on "other tabs" injects this file into tabs that are already
+  // open, so a tab could get it twice. The second copy stops here.
+  if (globalThis.__youreMutedLoaded) return;
+  globalThis.__youreMutedLoaded = true;
+
+  const IN_MEET = location.hostname === 'meet.google.com';
 
   const POLL_MS = 500;
   const MIC_ICONS = new Set(['mic', 'mic_off', 'mic_none']);
@@ -159,10 +173,7 @@
     return document.fullscreenElement || document.documentElement;
   }
 
-  function render() {
-    const state = callState();
-    const muted = state === 'muted';
-    markTitle(state);
+  function show(muted) {
     if (!host) {
       if (!muted) return;
       buildOverlay();
@@ -171,6 +182,37 @@
     if (host.parentNode !== parent) parent.appendChild(host);
     host.dataset.level = level;
     host.style.display = muted ? 'block' : 'none';
+  }
+
+  // ---- Telling background.js about the call --------------------------------
+
+  // Sent when the state changes, and again every few seconds so the badge
+  // heals if background.js lost a message or was restarted.
+  const HEARTBEAT_MS = 5000;
+  let reported = null;
+  let reportedAt = 0;
+
+  function report(state, force) {
+    const now = Date.now();
+    if (!force && state === reported && now - reportedAt < HEARTBEAT_MS) return;
+    reported = state;
+    reportedAt = now;
+    try {
+      chrome.runtime.sendMessage({ type: 'call', state }).catch(() => {});
+    } catch (error) {
+      // The extension was reloaded or removed. The border still works here.
+    }
+  }
+
+  function render() {
+    if (!IN_MEET) {
+      show(everyTab && mutedInMeet);
+      return;
+    }
+    const state = callState();
+    markTitle(state);
+    show(state === 'muted');
+    report(state, false);
   }
 
   // ---- Level setting ------------------------------------------------------
@@ -193,7 +235,43 @@
     // Nothing to do: Low is the default.
   }
 
+  // Other tabs: background.js keeps two values in storage.local.
+  //   mutedInMeet  you are muted in a Meet call and live in none
+  //   everyTab     "Show it in my other tabs" is on
+  // If either can't be read, no border.
+  let mutedInMeet = false;
+  let everyTab = false;
+  if (!IN_MEET) {
+    try {
+      chrome.storage.local.get({ mutedInMeet: false, everyTab: false }, (saved) => {
+        if (chrome.runtime.lastError || !saved) return;
+        mutedInMeet = saved.mutedInMeet === true;
+        everyTab = saved.everyTab === true;
+        render();
+      });
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local') return;
+        if (changes.mutedInMeet) mutedInMeet = changes.mutedInMeet.newValue === true;
+        if (changes.everyTab) everyTab = changes.everyTab.newValue === true;
+        render();
+      });
+    } catch (error) {
+      // No border.
+    }
+  }
+
   // ---- Watching -----------------------------------------------------------
+
+  // Other tabs only follow storage, plus fullscreen for where to draw.
+  if (!IN_MEET) {
+    document.addEventListener('fullscreenchange', render);
+    render();
+    return;
+  }
+
+  // Leaving the page (closing the tab, going to another site) ends the call
+  // for this tab.
+  window.addEventListener('pagehide', () => report('none', true));
 
   // The observer makes the border follow a mute toggle at once. The poll
   // catches everything else: joining, leaving, and Meet rebuilding its
