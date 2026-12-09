@@ -1,5 +1,12 @@
 # Changelog
 
+## extension 1.0.0 (2026-12-09)
+
+- Red MUTE badge on the toolbar icon in every tab while you're muted in a Meet call
+- Optional: show the border in your other tabs too (turn it on in the popup
+- Chrome asks for access to all sites)
+- New permission: scripting (no warning). Other sites are an optional permission, so current installs stay on
+
 ## mac 0.2.0 (2026-12-09)
 
 - A signed, notarized download: open the .dmg and drag You're Muted to Applications, no Terminal needed
