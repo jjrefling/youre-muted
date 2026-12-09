@@ -1,5 +1,9 @@
 # Changelog
 
+## extension 1.1.0 (2026-12-09)
+
+- Amber border and SOUND OFF flag while the Meet tab is muted in Chrome during a call (in other tabs too when that switch is on). No new permissions
+
 ## extension 1.0.0 (2026-12-09)
 
 - Red MUTE badge on the toolbar icon in every tab while you're muted in a Meet call

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "You're Muted",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A big red border when you're muted in Google Meet, and a red badge on the toolbar in every tab.",
   "icons": {
     "16": "icons/icon16.png",
