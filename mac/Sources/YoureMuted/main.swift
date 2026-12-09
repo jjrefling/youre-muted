@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import ServiceManagement
+import Sparkle
 
 // You're Muted for Mac: a red border around the whole screen while you are muted
 // in a Zoom, Teams or Google Meet call.
@@ -10,6 +11,10 @@ import ServiceManagement
 //   Meet   read from the tab title set by the You're Muted Chrome extension
 //
 // It never mutes or unmutes anything. It only shows what each app says.
+//
+// Updates come through Sparkle: once a day it reads mac/appcast.xml in the GitHub
+// repo, and when there is a newer version it asks before installing. Every update
+// is checked against the EdDSA key in Info.plist and the Developer ID signature.
 //
 // During a call it also watches the Mac's sound output and shows an amber flag
 // when you might not hear the others: output muted, volume at zero or one key
@@ -21,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let zoom = ZoomReader()
     private let teams = TeamsReader()
     private let chrome = ChromeReader()
+    private var updater: SPUStandardUpdaterController?
 
     private var timer: Timer?
     private var ticks = 0
@@ -51,8 +57,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             forName: previewNotification, object: nil, queue: .main
         ) { [weak self] _ in self?.preview() }
 
+        // `YoureMuted --check-updates` and `--quit` from a terminal: used by the update test.
+        DistributedNotificationCenter.default().addObserver(
+            forName: checkUpdatesNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.updater?.updater.checkForUpdatesInBackground() }
+        DistributedNotificationCenter.default().addObserver(
+            forName: quitNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.quit() }
+        updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
         Log.info("Started v\(version). Accessibility permission: \(AXIsProcessTrusted() ? "granted" : "not granted")")
+
+        // `--updates-only`: used by test-update.sh. Runs the updater and nothing else, so a test
+        // copy of the app never asks for permissions or talks to Zoom, Teams or Chrome.
+        if CommandLine.arguments.contains("--updates-only") {
+            Log.info("Updates-only mode (update test)")
+            return
+        }
 
         // Zoom and Teams can't be read without the Accessibility permission, so ask for it once at launch.
         if !AXIsProcessTrusted() { askForAccessibility() }
@@ -161,6 +183,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
         menu.addItem(action("Show Log", #selector(showLog)))
+        if let updater {
+            let check = NSMenuItem(title: "Check for Updates…", action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
+            check.target = updater
+            menu.addItem(check)
+        }
         menu.addItem(.separator())
         let quit = action("Quit You're Muted", #selector(quit))
         quit.keyEquivalent = "q"
@@ -223,7 +250,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 // MARK: - Entry point
 
 let previewNotification = Notification.Name("com.jjrefling.youremuted.preview")
+let checkUpdatesNotification = Notification.Name("com.jjrefling.youremuted.check-updates")
+let quitNotification = Notification.Name("com.jjrefling.youremuted.quit")
 let arguments = CommandLine.arguments
+
+for (flag, name) in [("--check-updates", checkUpdatesNotification), ("--quit", quitNotification)] where arguments.contains(flag) {
+    DistributedNotificationCenter.default().postNotificationName(name, object: nil, userInfo: nil, deliverImmediately: true)
+    exit(0)
+}
 
 if arguments.contains("--preview") {
     DistributedNotificationCenter.default().postNotificationName(

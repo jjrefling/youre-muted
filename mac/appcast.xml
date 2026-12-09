@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>You're Muted for Mac</title>
+    <link>https://github.com/jjrefling/youre-muted</link>
+    <description>Updates for the You're Muted menu-bar app. Read by Sparkle inside the app.</description>
+    <language>en</language>
+    <!-- newest first -->
+  </channel>
+</rss>

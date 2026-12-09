@@ -29,6 +29,9 @@ build_number = { file = "mac/Resources/Info.plist", kind = "plist", key = "CFBun
 build = "mac/build.sh --signed"
 artifacts = ["dist/YoureMuted-{version}.dmg"]
 release_assets = ["dist/YoureMuted-{version}.dmg"]
+# The signed build adds the release to the Sparkle update feed; it goes in the release commit.
+release_files = ["mac/appcast.xml"]
 release_title = "Mac app {version}"
-checks = ["mac/test-download.sh dist/YoureMuted-{version}.dmg", "mac/test.sh"]
+checks = ["mac/test-download.sh dist/YoureMuted-{version}.dmg", "mac/test.sh",
+          "grep -q '<sparkle:shortVersionString>{version}</sparkle:shortVersionString>' mac/appcast.xml"]
 channels = ["GitHub Release with the signed, notarized .dmg (made by the release command on the Studio)"]

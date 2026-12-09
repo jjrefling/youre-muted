@@ -52,15 +52,15 @@ The menu has the same three levels as the extension, a five-second preview and a
 
 To install the app:
 
-1. Download `YoureMuted-0.2.0.dmg` from the [Mac app 0.2.0 release](https://github.com/jjrefling/youre-muted/releases/tag/mac-v0.2.0).
+1. On the [Releases page](https://github.com/jjrefling/youre-muted/releases), find the newest release named "Mac app" and download the `YoureMuted-<version>.dmg` attached to it.
 2. Open the .dmg and drag You're Muted onto the Applications folder in the same window.
 3. Open You're Muted from your Applications folder. macOS asks once whether to open an app downloaded from the internet. Click Open.
 4. The app asks for the Accessibility permission. Click Open System Settings and switch on You're Muted under Privacy & Security → Accessibility. The app needs this permission to read Zoom's menu and the buttons in Teams.
 5. The first time Chrome is open while the app runs, macOS asks whether You're Muted may control Google Chrome. Click Allow. The app needs this permission to read the titles of your Meet tabs.
 
-A microphone icon in the menu bar means the app is running. For Google Meet, install the Chrome extension too, because the Mac app reads the markers the extension puts in the tab title.
+A microphone icon in the menu bar means the app is running. From version 0.4.0 the app updates itself: once a day it checks for a new version and asks before installing it. You can also pick Check for Updates… in its menu. Versions before 0.4.0 need one manual download of the newest version. For Google Meet, install the Chrome extension too, because the Mac app reads the markers the extension puts in the tab title.
 
-The app needs macOS 14 or later. It is built for Apple silicon and Intel Macs, and it is signed with my Apple Developer ID and notarized by Apple.
+The app needs macOS 14 or later. It is built for Apple silicon and Intel Macs, and it is signed with my Apple Developer ID and notarized by Apple. Updates come through [Sparkle](https://sparkle-project.org), and the app installs one only if it carries both my update signature and my Developer ID.
 
 To build the app from source instead, you need the Xcode command line tools:
 

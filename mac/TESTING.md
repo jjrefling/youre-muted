@@ -18,6 +18,29 @@ Needs no call. It builds and installs the app, then checks:
 
 `./test.sh --login-item` also turns "Open at Login" on and off again.
 
+## Auto-update: `./test-update.sh`
+
+Needs no call and no clicks, about two minutes. It builds the app as it is now,
+signed with the Developer ID, as an "old" copy, and the same code as version 9.9.9
+in a signed .dmg, signs that .dmg with the EdDSA key in the login keychain, and
+serves it from a local web server with its own feed. It points the old copy at that
+feed, has Sparkle check and download, quits the copy, and checks that the app on disk
+is now 9.9.9 and still signed by the same team. The installed app is quit during the
+test and opened again afterwards. Nothing is published, and Info.plist is put back.
+
+How updates reach people: the release command runs `build.sh --signed`, which
+signs the notarized .dmg with the EdDSA key and adds it to `appcast.xml` (with the
+release notes). `release ship` pushes `appcast.xml` to main and attaches the .dmg to
+the GitHub Release. Each installed copy reads
+`raw.githubusercontent.com/jjrefling/youre-muted/main/mac/appcast.xml` once a day
+and asks before installing.
+
+The EdDSA private key lives only in the login keychain on the Studio (account
+"youre-muted"). If it is lost, installed copies can't be updated again without a
+manual download. Back it up with
+`.build/artifacts/sparkle/Sparkle/bin/generate_keys --account youre-muted -x <file>`
+and keep the file in a password manager, never in this repo.
+
 ## The download: `./test-download.sh <dmg>`
 
 `./build.sh --signed` makes the signed, notarized .dmg in `../dist/`. The release

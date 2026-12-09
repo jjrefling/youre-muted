@@ -29,13 +29,28 @@ compile() {  # compile <scratch dir> [extra swift build args…]
   echo "Compiled $(basename "$scratch") ($(grep -c 'warning:' "$scratch.log.txt" || true) warnings)"
 }
 
-assemble() {  # assemble <binary>
+assemble() {  # assemble <binary> <scratch dir>
   rm -rf "$APP"
-  mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+  mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
   cp "$1" "$APP/Contents/MacOS/YoureMuted"
   cp Resources/Info.plist "$APP/Contents/Info.plist"
   [[ -f Resources/AppIcon.icns ]] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+  # Sparkle (auto-update). The app isn't sandboxed, so Sparkle's XPC services aren't needed.
+  local framework
+  framework=$(find "$2/artifacts" -path "*macos-arm64_x86_64/Sparkle.framework" -maxdepth 6 -type d | head -1)
+  [[ -n "$framework" ]] || { echo "Sparkle.framework not found under $2/artifacts"; exit 1; }
+  ditto "$framework" "$APP/Contents/Frameworks/Sparkle.framework"
+  rm -rf "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" "$APP/Contents/Frameworks/Sparkle.framework/XPCServices"
+  install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/YoureMuted"
   return 0
+}
+
+sign_sparkle() {  # sign_sparkle <identity>: inside out, before the app itself
+  local fw="$APP/Contents/Frameworks/Sparkle.framework" extra=()
+  [[ "$1" != "-" ]] && extra=(--timestamp)
+  codesign --force --options runtime "${extra[@]}" --sign "$1" "$fw/Versions/B/Autoupdate"
+  codesign --force --options runtime "${extra[@]}" --sign "$1" "$fw/Versions/B/Updater.app"
+  codesign --force --options runtime "${extra[@]}" --sign "$1" "$fw"
 }
 
 notarize() {  # notarize <file>: sends it to Apple and waits for the verdict
@@ -56,7 +71,8 @@ notarize() {  # notarize <file>: sends it to Apple and waits for the verdict
 # ---------- Local build: this Mac's chip, ad-hoc signed ----------
 if [[ "$MODE" != "--signed" ]]; then
   compile .build
-  assemble .build/release/YoureMuted
+  assemble .build/release/YoureMuted .build
+  sign_sparkle -
   # Pin the designated requirement to the bundle ID so macOS privacy permissions survive rebuilds.
   codesign --force --sign - --identifier "$BUNDLE_ID" -r="designated => identifier \"$BUNDLE_ID\"" "$APP"
   echo "Built $APP"
@@ -97,10 +113,12 @@ compile .build-x86_64 --triple x86_64-apple-macosx14.0
 mkdir -p build
 lipo -create .build-arm64/release/YoureMuted .build-x86_64/release/YoureMuted -output build/YoureMuted-universal
 echo "Universal binary: $(lipo -archs build/YoureMuted-universal)"
-assemble build/YoureMuted-universal
+assemble build/YoureMuted-universal .build-arm64
 
-# 2. Sign: hardened runtime, secure timestamp, the Apple Events entitlement. With a Developer ID the
-#    default designated requirement (bundle ID + team) keeps privacy permissions across updates.
+# 2. Sign: Sparkle first, then the app with hardened runtime, secure timestamp, the Apple Events
+#    entitlement. With a Developer ID the default designated requirement (bundle ID + team) keeps
+#    privacy permissions across updates.
+sign_sparkle "$IDENTITY"
 if [[ "$IDENTITY" == "-" ]]; then
   codesign --force --options runtime --entitlements Resources/YoureMuted.entitlements \
     --identifier "$BUNDLE_ID" --sign - "$APP"
@@ -146,3 +164,9 @@ if (( NOTARIZE )); then
 fi
 echo "Built $DMG ($(du -h "$DMG" | cut -f1 | tr -d ' '))"
 shasum -a 256 "$DMG"
+
+# 6. The update feed: a notarized release adds itself to appcast.xml, signed with the EdDSA key in
+#    the login keychain. The release command commits appcast.xml with the release.
+if (( NOTARIZE )); then
+  /usr/bin/python3 appcast.py "$DMG" "$VERSION" "$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" Resources/Info.plist)"
+fi

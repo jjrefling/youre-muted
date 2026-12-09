@@ -39,6 +39,11 @@ step "The signed bundle"
 codesign --verify --deep --strict "$APP" 2>&1 && echo "PASS | code signature verifies" || { echo "FAIL | code signature"; fail=1; }
 plutil -lint "$APP/Contents/Info.plist" > /dev/null && echo "PASS | Info.plist is valid" || { echo "FAIL | Info.plist"; fail=1; }
 [[ -f "$APP/Contents/Resources/AppIcon.icns" ]] && echo "PASS | app icon is in the bundle" || { echo "FAIL | app icon missing"; fail=1; }
+[[ -x "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate" ]] && echo "PASS | Sparkle is in the bundle" || { echo "FAIL | Sparkle missing"; fail=1; }
+feed=$(/usr/libexec/PlistBuddy -c "Print :SUFeedURL" "$APP/Contents/Info.plist" 2>/dev/null)
+[[ "$feed" == "https://raw.githubusercontent.com/jjrefling/youre-muted/main/mac/appcast.xml" ]] && echo "PASS | update feed is the repo's appcast.xml" || { echo "FAIL | update feed ($feed)"; fail=1; }
+/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$APP/Contents/Info.plist" > /dev/null 2>&1 && echo "PASS | update signing key is in Info.plist" || { echo "FAIL | SUPublicEDKey missing"; fail=1; }
+/usr/bin/python3 -c "import xml.dom.minidom,sys; xml.dom.minidom.parse('appcast.xml')" && echo "PASS | appcast.xml is valid XML" || { echo "FAIL | appcast.xml"; fail=1; }
 if grep -rnE "/Users/[A-Za-z]" Sources > /dev/null; then echo "FAIL | a personal path is hard-coded in the source"; fail=1; else echo "PASS | no personal paths in the source"; fi
 
 if [[ "${1:-}" == "--login-item" ]]; then
