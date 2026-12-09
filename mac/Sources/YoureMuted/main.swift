@@ -10,6 +10,10 @@ import ServiceManagement
 //   Meet   read from the tab title set by the You're Muted Chrome extension
 //
 // It never mutes or unmutes anything. It only shows what each app says.
+//
+// During a call it also watches the Mac's sound output and shows an amber flag
+// when you might not hear the others: output muted, volume at zero or one key
+// step, or (for a few seconds) sound moving to another device.
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -23,6 +27,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var decision: Decision = .hide
     private var previewUntil = Date.distantPast
     private var iconKey = ""
+
+    private var speaker: Speaker?
+    private var lastDevice: String?
+    private var movedTo: String?
+    private var movedUntil = Date.distantPast
+    private var soundText: String?
 
     private var level: Int {
         get {
@@ -58,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         zoom.tick { [weak self] in self?.evaluate() }
         teams.tick { [weak self] in self?.evaluate() }
         if ticks % 2 == 1 { chrome.tick() }   // Chrome once a second
+        speaker = SpeakerReader.read()
         evaluate()
     }
 
@@ -74,7 +85,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         var show = Date() < previewUntil
         if case .show = decision { show = true }
-        overlay.update(show: show, level: level)
+
+        // Sound moved to another device during a call: say so for 6 seconds.
+        let call = inCall(reading)
+        if let device = speaker?.device, device != lastDevice {
+            if lastDevice != nil && call {
+                movedTo = device
+                movedUntil = Date().addingTimeInterval(6)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 6.1) { [weak self] in self?.evaluate() }
+            }
+            lastDevice = device
+        }
+        let moved = Date() < movedUntil ? movedTo : nil
+        let sound = call ? soundFlag(problem: soundProblem(speaker), movedTo: moved) : nil
+        if sound != soundText {
+            soundText = sound
+            Log.info(sound.map { "Sound flag: \($0) (\(soundSummary(speaker)))" } ?? "Sound flag: off")
+        }
+        overlay.update(muted: show, sound: sound, level: level)
         updateIcon()
     }
 
@@ -112,6 +140,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(note("Zoom: \(zoom.state.label)"))
         menu.addItem(note("Teams: \(teams.state.label)"))
         menu.addItem(note("Meet: \(chrome.state.label)"))
+        menu.addItem(note(soundSummary(speaker)))
         menu.addItem(.separator())
 
         let names = ["Low: border and one flag", "Medium: thicker border, three flags", "High: Medium plus a red tint"]
@@ -214,6 +243,15 @@ if arguments.contains("--read-zoom") {
     let pid = NSRunningApplication.runningApplications(withBundleIdentifier: ZoomReader.bundleID).first?.processIdentifier
     let (state, seen) = ZoomReader.read(pid: pid)
     print("Zoom: \(state.label) (\(seen))")
+    exit(0)
+}
+
+if arguments.contains("--read-sound") {
+    // Prints what the speaker reader sees right now.
+    let speaker = SpeakerReader.read()
+    print(soundSummary(speaker), "| muted:", speaker?.muted.map(String.init) ?? "not reported",
+          "| volume:", speaker?.volume.map { String($0) } ?? "not reported",
+          "| flag in a call:", soundProblem(speaker) ?? "none")
     exit(0)
 }
 

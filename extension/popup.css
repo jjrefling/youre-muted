@@ -73,3 +73,4 @@ p.always { margin: 0 0 8px; color: var(--fg); }
 .switch { align-items: flex-start; }
 .switch:has(input:checked) { border-color: var(--red); background: var(--pick); }
 p.note { margin-top: 8px; }
+.badge.amber { background: #f9ab00; color: #202124; }

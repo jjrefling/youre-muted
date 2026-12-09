@@ -11,6 +11,7 @@ The tests load the real, unpacked extension in Chrome and drive that page.
 python3 -I tests/test_overlay.py . tests/mock.html /tmp/ym-shots
 python3 -I tests/test_levels.py . tests/mock.html /tmp/ym-shots
 python3 -I tests/test_other_tabs.py . tests/mock.html /tmp/ym-shots
+python3 -I tests/test_sound.py . tests/mock.html /tmp/ym-shots
 ```
 
 They need Playwright for Python, Pillow, and a Chrome that still loads unpacked
@@ -32,6 +33,11 @@ dropped that). Set `CHROME` to its path.
   mid-call, stays off while a second Meet call is live, and clears when the Meet
   tab goes to another site. Chrome's permission prompt can't be clicked from a
   test, so the second run uses a copy with the site access granted up front.
+- `test_sound.py` (13 checks, added in 1.1.0): the amber SOUND OFF flag when the
+  Meet tab is muted in Chrome during a call. On with a live mic (no red border),
+  on together with the red border, off when the tab is unmuted, bigger at Medium,
+  off after leaving the call or closing the tab, and in other tabs when "other
+  tabs" is on.
 
 ## 2. Package checks on the store zip
 
@@ -64,6 +70,8 @@ with the extension loaded:
 9. Turn the switch off. Mute again. Other tabs show no border; the badge still shows.
 10. Share a tab in the call while muted. The viewers see that tab's border (expected,
     and the popup says so).
+11. Right-click the Meet tab and pick Mute site. An amber SOUND OFF flag shows at the
+    top left. Unmute site. The flag clears.
 
 ## Last full run: 2026-12-05, version 0.3.0
 
@@ -89,6 +97,17 @@ on within 150 milliseconds of a mute click.
 | test_other_tabs.py | 27 of 27 |
 | test_package.py | 22 of 22 |
 | Live Meet, steps 1 to 10 | not run yet |
+
+## Run for 1.1.0: 2026-12-09
+
+| Layer | Result |
+|---|---|
+| test_overlay.py | 32 of 32 |
+| test_levels.py | 18 of 18 |
+| test_other_tabs.py | 27 of 27 |
+| test_sound.py | 13 of 13 |
+| test_package.py | 22 of 22 |
+| Live Meet, steps 1 to 11 | not run yet |
 
 ## Not covered
 

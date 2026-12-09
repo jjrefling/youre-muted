@@ -13,6 +13,9 @@
 //   2  Medium  14px border, a bigger top flag, a flag on each side
 //   3  High    Medium, plus a red tint over the whole tab
 //
+// Separately, an amber SOUND OFF flag at the top left while you're in a call and
+// the Meet tab is muted in Chrome itself, so you can't hear anyone.
+//
 // The tab's title also gets a marker while you are in a call: a muted
 // speaker when muted, a microphone when live. You can read it from another
 // tab, and the You're Muted Mac app reads it to draw its whole-screen border.
@@ -158,12 +161,30 @@
         :host([data-level="2"]) .left, :host([data-level="2"]) .right,
         :host([data-level="3"]) .left, :host([data-level="3"]) .right { display: block; }
         :host([data-level="3"]) .tint { display: block; }
+
+        .sound {
+          display: none;
+          top: 0;
+          left: 0;
+          background: #f9ab00;
+          color: #202124;
+          padding: 6px 14px 8px;
+          border-radius: 0 0 10px 0;
+          letter-spacing: 0.1em;
+        }
+        :host([data-level="2"]) .sound,
+        :host([data-level="3"]) .sound { font-size: 18px; padding: 10px 22px 12px; border-radius: 0 0 14px 0; }
+        :host([data-sound="on"]) .sound { display: block; }
+        :host([data-mic="off"]) .tint,
+        :host([data-mic="off"]) .frame,
+        :host([data-mic="off"]) .mic { display: none; }
       </style>
       <div class="tint"></div>
       <div class="frame"></div>
-      <div class="flag top">MUTED</div>
-      <div class="flag left">MUTED</div>
-      <div class="flag right">MUTED</div>
+      <div class="flag mic top">MUTED</div>
+      <div class="flag mic left">MUTED</div>
+      <div class="flag mic right">MUTED</div>
+      <div class="flag sound">SOUND OFF</div>
     `;
   }
 
@@ -173,15 +194,17 @@
     return document.fullscreenElement || document.documentElement;
   }
 
-  function show(muted) {
+  function show(muted, sound) {
     if (!host) {
-      if (!muted) return;
+      if (!muted && !sound) return;
       buildOverlay();
     }
     const parent = mountPoint();
     if (host.parentNode !== parent) parent.appendChild(host);
     host.dataset.level = level;
-    host.style.display = muted ? 'block' : 'none';
+    host.dataset.mic = muted ? 'on' : 'off';
+    host.dataset.sound = sound ? 'on' : 'off';
+    host.style.display = muted || sound ? 'block' : 'none';
   }
 
   // ---- Telling background.js about the call --------------------------------
@@ -206,12 +229,12 @@
 
   function render() {
     if (!IN_MEET) {
-      show(everyTab && mutedInMeet);
+      show(everyTab && mutedInMeet, everyTab && soundOff);
       return;
     }
     const state = callState();
     markTitle(state);
-    show(state === 'muted');
+    show(state === 'muted', soundOff && state !== 'none');
     report(state, false);
   }
 
@@ -235,29 +258,31 @@
     // Nothing to do: Low is the default.
   }
 
-  // Other tabs: background.js keeps two values in storage.local.
+  // background.js keeps three values in storage.local.
   //   mutedInMeet  you are muted in a Meet call and live in none
   //   everyTab     "Show it in my other tabs" is on
-  // If either can't be read, no border.
+  //   soundOff     a Meet tab in a call is muted in Chrome
+  // If they can't be read, nothing shows.
   let mutedInMeet = false;
   let everyTab = false;
-  if (!IN_MEET) {
-    try {
-      chrome.storage.local.get({ mutedInMeet: false, everyTab: false }, (saved) => {
-        if (chrome.runtime.lastError || !saved) return;
-        mutedInMeet = saved.mutedInMeet === true;
-        everyTab = saved.everyTab === true;
-        render();
-      });
-      chrome.storage.onChanged.addListener((changes, area) => {
-        if (area !== 'local') return;
-        if (changes.mutedInMeet) mutedInMeet = changes.mutedInMeet.newValue === true;
-        if (changes.everyTab) everyTab = changes.everyTab.newValue === true;
-        render();
-      });
-    } catch (error) {
-      // No border.
-    }
+  let soundOff = false;
+  try {
+    chrome.storage.local.get({ mutedInMeet: false, everyTab: false, soundOff: false }, (saved) => {
+      if (chrome.runtime.lastError || !saved) return;
+      mutedInMeet = saved.mutedInMeet === true;
+      everyTab = saved.everyTab === true;
+      soundOff = saved.soundOff === true;
+      render();
+    });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local') return;
+      if (changes.mutedInMeet) mutedInMeet = changes.mutedInMeet.newValue === true;
+      if (changes.everyTab) everyTab = changes.everyTab.newValue === true;
+      if (changes.soundOff) soundOff = changes.soundOff.newValue === true;
+      render();
+    });
+  } catch (error) {
+    // Nothing to do.
   }
 
   // ---- Watching -----------------------------------------------------------

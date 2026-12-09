@@ -4,10 +4,21 @@ import AppKit
 ///   1  Low     8pt border, one small flag at the top
 ///   2  Medium  14pt border, a bigger top flag, a flag on each side
 ///   3  High    Medium, plus a red tint over the whole screen
+///
+/// Separately, an amber flag at the top left says when you might not hear the call:
+/// "SOUND OFF", "VOLUME LOW", or for a few seconds the device sound just moved to.
 final class OverlayView: NSView {
     static let red = NSColor(srgbRed: 234 / 255, green: 67 / 255, blue: 53 / 255, alpha: 1)
+    static let amber = NSColor(srgbRed: 249 / 255, green: 171 / 255, blue: 0, alpha: 1)
+    static let ink = NSColor(srgbRed: 32 / 255, green: 33 / 255, blue: 36 / 255, alpha: 1)
 
     var level = 1 { didSet { needsDisplay = true } }
+    /// Draw the red mic signal (border, flags, tint).
+    var showMuted = true { didSet { needsDisplay = true } }
+    /// The amber flag's text, or nil for no flag.
+    var sound: String? { didSet { needsDisplay = true } }
+    /// The amber flag hangs below the menu bar.
+    var soundTop: CGFloat = 0 { didSet { needsDisplay = true } }
     /// Height hidden by a camera notch, so the top flag hangs below it.
     var topInset: CGFloat = 0 { didSet { needsDisplay = true } }
 
@@ -15,6 +26,29 @@ final class OverlayView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let loud = level >= 2
+        if showMuted { drawMuted(loud: loud) }
+        if let sound { drawSoundFlag(sound, fontSize: loud ? 18 : 13) }
+    }
+
+    private func drawSoundFlag(_ title: String, fontSize: CGFloat) {
+        let kern = fontSize * 0.1
+        let text = NSAttributedString(string: title, attributes: [
+            .font: NSFont.systemFont(ofSize: fontSize, weight: .bold),
+            .foregroundColor: Self.ink,
+            .kern: kern,
+        ])
+        let padX = fontSize * 1.1, padY = fontSize * 0.5, radius = fontSize * 0.75
+        let size = text.size()
+        let rect = NSRect(x: 0, y: soundTop, width: size.width - kern + padX * 2, height: size.height + padY * 2)
+        var shape = rect
+        shape.origin.x -= radius
+        shape.size.width += radius
+        Self.amber.setFill()
+        NSBezierPath(roundedRect: shape, xRadius: radius, yRadius: radius).fill()
+        text.draw(at: NSPoint(x: rect.minX + padX, y: rect.minY + padY))
+    }
+
+    private func drawMuted(loud: Bool) {
         if level >= 3 {
             Self.red.withAlphaComponent(0.28).setFill()
             bounds.fill(using: .sourceOver)
@@ -76,7 +110,8 @@ final class OverlayView: NSView {
 /// it, so people you share your screen with don't see the signal.
 final class OverlayController {
     private var windows: [NSWindow] = []
-    private var shown = false
+    private var muted = false
+    private var sound: String?
     private var level = 1
 
     init() {
@@ -86,16 +121,22 @@ final class OverlayController {
         rebuild()
     }
 
-    func update(show: Bool, level: Int) {
-        guard show != shown || level != self.level else { return }
-        self.shown = show
+    func update(muted: Bool, sound: String?, level: Int) {
+        guard muted != self.muted || sound != self.sound || level != self.level else { return }
+        self.muted = muted
+        self.sound = sound
         self.level = level
         apply()
     }
 
     private func apply() {
+        let shown = muted || sound != nil
         for window in windows {
-            (window.contentView as? OverlayView)?.level = level
+            if let view = window.contentView as? OverlayView {
+                view.level = level
+                view.showMuted = muted
+                view.sound = sound
+            }
             if shown { window.orderFrontRegardless() } else { window.orderOut(nil) }
         }
     }
@@ -115,6 +156,8 @@ final class OverlayController {
             let view = OverlayView(frame: NSRect(origin: .zero, size: screen.frame.size))
             view.level = level
             view.topInset = screen.safeAreaInsets.top
+            // The menu bar's height on this screen (0 if it hides itself).
+            view.soundTop = max(screen.safeAreaInsets.top, screen.frame.maxY - screen.visibleFrame.maxY)
             window.contentView = view
             window.setFrame(screen.frame, display: false)
             return window

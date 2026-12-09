@@ -14,18 +14,23 @@ APP="$HOME/Applications/You're Muted.app"
 BIN="$APP/Contents/MacOS/YoureMuted"
 sleep 3
 
-step "Logic (the overlay rule and the Zoom, Teams and Meet readers)"
+step "Logic (the overlay rule, the Zoom, Teams and Meet readers, and the sound check)"
 "$BIN" --self-test | grep -E "FAIL|passed" || fail=1
 "$BIN" --self-test > /dev/null || fail=1
 
-step "Drawing (three levels rendered to images)"
+step "Drawing (three levels and the amber sound flag rendered to images)"
 OUT=$(mktemp -d)
 "$BIN" --render "$OUT" > /dev/null
-for n in 1 2 3; do
-  size=$(stat -f%z "$OUT/level$n.png" 2>/dev/null || echo 0)
-  if (( size > 5000 )); then echo "PASS | level$n.png rendered ($size bytes)"; else echo "FAIL | level$n.png missing or empty"; fail=1; fi
+for f in level1 level2 level3 sound1 sound2; do
+  size=$(stat -f%z "$OUT/$f.png" 2>/dev/null || echo 0)
+  if (( size > 5000 )); then echo "PASS | $f.png rendered ($size bytes)"; else echo "FAIL | $f.png missing or empty"; fail=1; fi
 done
 echo "Images are in $OUT"
+
+step "The sound reader (this Mac's output device right now)"
+line=$("$BIN" --read-sound)
+echo "$line"
+[[ "$line" == Sound:* ]] && echo "PASS | the output device can be read" || { echo "FAIL | sound reader"; fail=1; }
 
 step "The running app (real windows during a preview)"
 "$BIN" --integration-test || fail=1

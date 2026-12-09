@@ -7,7 +7,7 @@ I kept talking on video calls while I was muted. The only sign was a small icon 
 There are two parts:
 
 - The Chrome extension draws the border inside the Google Meet tab, puts a red MUTE badge on its toolbar icon in every tab, and can draw the border in your other tabs too.
-- The Mac menu-bar app draws the border around the whole screen for Zoom, Microsoft Teams and Google Meet. I see the border even when another window is in front.
+- The Mac menu-bar app draws the border around the whole screen for Zoom, Microsoft Teams and Google Meet. I see the border even when another window is in front. During a call it also shows an amber flag when I might not hear anyone: the Mac's sound is muted or turned almost all the way down, or sound just moved to another device.
 
 ## The Chrome extension
 
@@ -23,6 +23,8 @@ Click the extension's icon to pick how loud the signal is.
 The tab's title shows 🔇 while you're muted and 🎤 while your mic is live, so you can tell from another tab.
 
 When you leave the Meet tab, the extension's toolbar icon turns red with a MUTE badge in every tab. To get the full border in your other tabs as well, open the extension and turn on "Show the border in my other tabs too". Chrome then asks to let the extension read and change data on all sites. It only draws the border and reads nothing from those pages. If you share a tab in a call, the people watching see that tab's border.
+
+If the Meet tab itself is muted in Chrome (right-click the tab, Mute site), an amber SOUND OFF flag shows during the call, so you know you can't hear anyone.
 
 The extension never mutes or unmutes you, and it shows nothing in the lobby before you join. It collects no data. At install it asks for `storage`, which saves the level you picked, and `scripting`, which draws the border in other tabs once you allow it. Access to other sites is asked for only when you turn that on, and you can turn it off at any time.
 
@@ -80,8 +82,8 @@ When anything is unclear, show no border. A missing border while I'm muted is th
 
 ## Tests
 
-- The extension has 77 browser checks that load the real extension in Chrome against a stand-in Meet page, and 22 checks on the zip that goes to the Chrome Web Store. `extension/TESTING.md` has the commands.
-- The Mac app has `./test.sh`, which runs 32 logic checks, renders the three levels and checks the running app's windows. `mac/TESTING.md` has the details.
+- The extension has 90 browser checks that load the real extension in Chrome against a stand-in Meet page, and 22 checks on the zip that goes to the Chrome Web Store. `extension/TESTING.md` has the commands.
+- The Mac app has `./test.sh`, which runs 48 logic checks, renders the three levels and the sound flag, reads this Mac's sound output, and checks the running app's windows. `mac/TESTING.md` has the details.
 - The Mac download has `mac/test-download.sh`. The script copies the .dmg to a fresh folder, marks the copy as downloaded the way a browser does, and checks that Gatekeeper accepts the .dmg and the app inside it.
 
 Each TESTING.md also has a checklist for a real call, the last results and what isn't covered.

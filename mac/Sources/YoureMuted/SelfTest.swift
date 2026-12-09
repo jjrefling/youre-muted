@@ -60,6 +60,25 @@ func runSelfTest() -> Bool {
     check("Rule: an unreadable app doesn't show the overlay", decide(Reading(zoom: .unknown("x")), chromeIsFrontmost: false) == .hide)
     check("Rule: an unreadable app doesn't hide another app's mute", decide(Reading(zoom: .muted, teams: .unknown("x")), chromeIsFrontmost: false) == .show("Zoom"))
 
+    // Sound
+    check("Sound: no output device: no flag", soundProblem(nil) == nil)
+    check("Sound: muted", soundProblem(Speaker(device: "Speakers", muted: true, volume: 0.6)) == "SOUND OFF")
+    check("Sound: volume at zero", soundProblem(Speaker(device: "Speakers", muted: false, volume: 0)) == "SOUND OFF")
+    check("Sound: one key step is low", soundProblem(Speaker(device: "Speakers", muted: false, volume: 1.0 / 16.0)) == "VOLUME LOW")
+    check("Sound: a quarter step is low", soundProblem(Speaker(device: "Speakers", muted: nil, volume: 1.0 / 64.0)) == "VOLUME LOW")
+    check("Sound: two key steps is fine", soundProblem(Speaker(device: "Speakers", muted: false, volume: 2.0 / 16.0)) == nil)
+    check("Sound: normal volume", soundProblem(Speaker(device: "Speakers", muted: false, volume: 0.5)) == nil)
+    check("Sound: a device that reports nothing (HDMI) shows no flag", soundProblem(Speaker(device: "LG HDR 4K", muted: nil, volume: nil)) == nil)
+    check("Sound: not muted, volume not reported: no flag", soundProblem(Speaker(device: "USB DAC", muted: false, volume: nil)) == nil)
+    check("Sound: device notice when nothing is wrong", soundFlag(problem: nil, movedTo: "AirPods Pro") == "SOUND: AIRPODS PRO")
+    check("Sound: a problem beats the device notice", soundFlag(problem: "SOUND OFF", movedTo: "AirPods Pro") == "SOUND OFF")
+    check("Sound: nothing to say", soundFlag(problem: nil, movedTo: nil) == nil)
+    check("Sound: a long device name is shortened",
+          (soundFlag(problem: nil, movedTo: String(repeating: "x", count: 60))?.count ?? 0) <= 36)
+    check("Sound: in a call when any app is", inCall(Reading(teams: .live)) && inCall(Reading(meet: .muted)) && inCall(Reading(zoom: .unknown("x"))))
+    check("Sound: not in a call", !inCall(Reading()))
+    check("Sound: menu line", soundSummary(Speaker(device: "MacBook Pro Speakers", muted: false, volume: 0.4)) == "Sound: MacBook Pro Speakers, 40%")
+
     print("\n\(passed)/\(passed + failed) passed")
     return failed == 0
 }
@@ -89,6 +108,22 @@ func renderSamples(to folder: String) {
         guard let rep = container.bitmapImageRepForCachingDisplay(in: bounds) else { continue }
         container.cacheDisplay(in: bounds, to: rep)
         let url = URL(fileURLWithPath: folder).appendingPathComponent("level\(level).png")
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
+        print("wrote", url.path)
+    }
+    // The amber flag: with the mic signal at Low, and on its own at Medium.
+    for (name, level, muted, text) in [("sound1.png", 1, true, "SOUND OFF"), ("sound2.png", 2, false, "SOUND: AIRPODS PRO")] {
+        let container = NSView(frame: bounds)
+        container.addSubview(Backdrop(frame: bounds))
+        let overlay = OverlayView(frame: bounds)
+        overlay.level = level
+        overlay.showMuted = muted
+        overlay.sound = text
+        overlay.soundTop = 24
+        container.addSubview(overlay)
+        guard let rep = container.bitmapImageRepForCachingDisplay(in: bounds) else { continue }
+        container.cacheDisplay(in: bounds, to: rep)
+        let url = URL(fileURLWithPath: folder).appendingPathComponent(name)
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
         print("wrote", url.path)
     }
