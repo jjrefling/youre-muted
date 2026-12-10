@@ -1,5 +1,10 @@
 # Changelog
 
+## mac 0.4.1 (2026-12-09)
+
+- Runs on macOS 13 (Ventura) and later
+- 0.4.0 needed macOS 14
+
 ## mac 0.4.0 (2026-12-09)
 
 - Updates itself: checks once a day and asks before installing a new version (Sparkle)
