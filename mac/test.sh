@@ -38,6 +38,11 @@ step "The running app (real windows during a preview)"
 step "The signed bundle"
 codesign --verify --deep --strict "$APP" 2>&1 && echo "PASS | code signature verifies" || { echo "FAIL | code signature"; fail=1; }
 plutil -lint "$APP/Contents/Info.plist" > /dev/null && echo "PASS | Info.plist is valid" || { echo "FAIL | Info.plist"; fail=1; }
+# The macOS the app asks for must match what the binary was built for, and stay at 13 (Ventura)
+# unless that is changed on purpose: a friend on Ventura couldn't open 0.4.0, which asked for 14.
+want=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$APP/Contents/Info.plist")
+minos=$(vtool -show-build "$BIN" 2>/dev/null | awk '/minos/{print $2}' | sort -u | tr '\n' ' ' | sed 's/ $//')
+[[ "$want" == "13.0" && "$minos" == "13.0" ]] && echo "PASS | needs macOS 13 or later (Info.plist $want, binary $minos)" || { echo "FAIL | minimum macOS: Info.plist $want, binary $minos"; fail=1; }
 [[ -f "$APP/Contents/Resources/AppIcon.icns" ]] && echo "PASS | app icon is in the bundle" || { echo "FAIL | app icon missing"; fail=1; }
 [[ -x "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate" ]] && echo "PASS | Sparkle is in the bundle" || { echo "FAIL | Sparkle missing"; fail=1; }
 feed=$(/usr/libexec/PlistBuddy -c "Print :SUFeedURL" "$APP/Contents/Info.plist" 2>/dev/null)

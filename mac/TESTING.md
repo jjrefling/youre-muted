@@ -107,6 +107,6 @@ and it looks up running apps on the main thread.
 - Teams joined as a guest while signed out, and Teams work accounts.
 - Teams' small call window that shows when the meeting window is in the background.
 - Zoom or Teams in a language other than English. The app matches English wording.
-- macOS 14 to 26, Intel Macs, more than one display, a MacBook with a camera notch.
+- macOS 13 to 26, Intel Macs, more than one display, a MacBook with a camera notch.
 - Arc, Safari, Edge and other browsers for Meet. Only Chrome is read.
 - Days of continuous running.

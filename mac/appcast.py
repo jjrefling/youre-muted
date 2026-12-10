@@ -19,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FEED = HERE / "appcast.xml"
 REPO = "https://github.com/jjrefling/youre-muted"
-MIN_MACOS = "14.0"
+MIN_MACOS = "13.0"
 
 
 def sign(dmg):

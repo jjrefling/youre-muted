@@ -60,7 +60,7 @@ To install the app:
 
 A microphone icon in the menu bar means the app is running. From version 0.4.0 the app updates itself: once a day it checks for a new version and asks before installing it. You can also pick Check for Updates… in its menu. Versions before 0.4.0 need one manual download of the newest version. For Google Meet, install the Chrome extension too, because the Mac app reads the markers the extension puts in the tab title.
 
-The app needs macOS 14 or later. It is built for Apple silicon and Intel Macs, and it is signed with my Apple Developer ID and notarized by Apple. Updates come through [Sparkle](https://sparkle-project.org), and the app installs one only if it carries both my update signature and my Developer ID.
+The app needs macOS 13 (Ventura) or later. It is built for Apple silicon and Intel Macs, and it is signed with my Apple Developer ID and notarized by Apple. Updates come through [Sparkle](https://sparkle-project.org), and the app installs one only if it carries both my update signature and my Developer ID.
 
 To build the app from source instead, you need the Xcode command line tools:
 

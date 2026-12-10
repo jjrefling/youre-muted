@@ -108,8 +108,8 @@ if (( NOTARIZE )) && ! xcrun notarytool history --keychain-profile "$NOTARY_PROF
 fi
 
 # 1. One binary for Apple silicon and one for Intel, joined into a universal binary.
-compile .build-arm64 --triple arm64-apple-macosx14.0
-compile .build-x86_64 --triple x86_64-apple-macosx14.0
+compile .build-arm64 --triple arm64-apple-macosx13.0
+compile .build-x86_64 --triple x86_64-apple-macosx13.0
 mkdir -p build
 lipo -create .build-arm64/release/YoureMuted .build-x86_64/release/YoureMuted -output build/YoureMuted-universal
 echo "Universal binary: $(lipo -archs build/YoureMuted-universal)"

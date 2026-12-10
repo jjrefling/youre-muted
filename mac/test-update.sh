@@ -60,7 +60,7 @@ cat > "$WORK/feed/appcast.xml" <<XML
       <title>Version 9.9.9</title>
       <sparkle:version>999</sparkle:version>
       <sparkle:shortVersionString>9.9.9</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
       <enclosure url="http://127.0.0.1:$PORT/YoureMuted-9.9.9.dmg" type="application/octet-stream" $ATTRS/>
     </item>
   </channel>
